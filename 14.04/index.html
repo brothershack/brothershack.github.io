@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en" manifest="cache.appcache">
+<head>
+<meta charset="utf-8">
+<title>BROTHERSHACK</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;color:#fff;
+  font:14px/1.7 "Courier New",Courier,monospace;
+  display:flex;align-items:center;justify-content:center}
+#w{width:100%;max-width:520px;padding:0 24px}
+
+.brand{font-size:12px;letter-spacing:.3em;text-transform:uppercase;
+  color:#444;margin-bottom:24px;display:flex;align-items:center;}
+.brand img{width:24px;height:24px;border-radius:50%;margin-right:12px;}
+
+hr{border:none;border-top:1px solid #1a1a1a;margin:14px 0}
+.row{display:flex;justify-content:space-between;min-height:24px;
+  align-items:baseline;gap:8px}
+.lbl{color:#555;white-space:nowrap;min-width:80px}
+.val{text-align:right;word-break:break-all}
+
+.ok{color:#0f0}
+.warn{color:#fc0}
+.err{color:#f44}
+.dim{color:#444}
+
+#picker{margin-top:26px;display:none}
+.ptitle{font-size:11px;letter-spacing:.25em;text-transform:uppercase;
+  color:#555;margin-bottom:14px;text-align:center;}
+.btns{display:flex;gap:12px}
+.btn{flex:1;padding:14px 0;background:#fff;color:#000;border:none;
+  font:bold 13px/1 "Courier New",Courier,monospace;
+  cursor:pointer;text-transform:uppercase;letter-spacing:.1em;
+  text-align:center;}
+.btn:hover:not(:disabled){background:#ccc}
+.btn.ghost{background:#000;color:#fff;border:1px solid #333}
+.btn.ghost:hover:not(:disabled){border-color:#666;color:#ccc}
+
+.btn:focus:not(:disabled), .btn.ghost:focus:not(:disabled) { outline: 2px solid #0078d7; outline-offset: 2px; }
+
+.btn:disabled {
+  background: #1a1a1a;
+  color: #555;
+  border-color: #1a1a1a;
+  cursor: not-allowed;
+}
+
+#note{margin-top:18px;font-size:11px;color:#444;min-height:18px;text-align:center;}
+
+/* BROTHERSHACK custom background */
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:url("brothershack-bg.jpg") center center/cover no-repeat;background-color:#020817;}
+body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(0,8,28,.50),rgba(0,0,0,.34));}
+#w{position:relative;background:rgba(0,5,18,.82);border:1px solid rgba(0,132,255,.65);border-radius:14px;padding:24px;box-shadow:0 0 28px rgba(0,105,255,.28);}
+.brand{color:#e8f3ff;text-shadow:0 1px 8px #000;}
+.lbl{color:#a9bfd8}.dim{color:#b4c5dc}
+#note{color:#c0d3eb}
+
+/* BROTHERSHACK screen-fit presentation */
+html,body{
+  width:100%;min-height:100%;height:100%;
+  background:#06132b;color:#fff;
+  overflow:hidden;
+}
+body{
+  position:relative;isolation:isolate;
+  display:flex;align-items:center;justify-content:flex-start;
+  padding:3vh 0 3vh 4vw;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-2;
+  background-image:url("brothershack-bg.jpg");
+  background-position:center center;
+  background-repeat:no-repeat;
+  background-size:100% 100%;
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:-1;
+  background:linear-gradient(90deg,rgba(0,12,35,.26) 0%,rgba(0,12,35,.08) 48%,rgba(0,0,0,.02) 100%);
+  pointer-events:none;
+}
+#w{
+  position:relative;
+  width:min(42vw,540px);
+  max-width:540px;
+  min-width:300px;
+  padding:18px 20px;
+  margin:0;
+  background:transparent;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  text-shadow:0 2px 5px rgba(0,0,0,.95),0 0 12px rgba(0,25,65,.9);
+}
+.brand{
+  color:#fff;
+  font-size:clamp(10px,1vw,13px);
+  letter-spacing:.20em;
+  text-shadow:0 2px 7px #00112d,0 0 14px #006dff;
+  margin-bottom:18px;
+}
+.brand img{flex:0 0 auto}
+hr{border-top:1px solid rgba(120,190,255,.48)}
+.row{gap:14px;min-height:28px}
+.lbl{color:#d5eaff;text-shadow:0 2px 5px #00112d}
+.val{color:#fff;text-shadow:0 2px 5px #00112d}
+.ok{color:#9cffbd}.warn{color:#ffe36b}.err{color:#ff9caa}
+.dim{color:#d0e5ff}
+.ptitle{color:#e6f3ff}
+.btn{background:rgba(0,100,220,.9);color:#fff;border:1px solid #8bc8ff}
+.btn.ghost{background:rgba(0,16,45,.48);color:#fff;border:1px solid #80bdff}
+#note{color:#e1efff;text-shadow:0 2px 5px #00112d}
+@media (max-width:800px){
+  body{padding:2vh 3vw;justify-content:center}
+  #w{width:min(94vw,540px);min-width:0;padding:16px}
+  body::before{background-size:100% 100%}
+}
+@media (max-aspect-ratio:4/5){
+  body{justify-content:center}
+  body::before{background-size:auto 100%;background-position:center}
+  #w{width:94vw}
+}
+
+/* BROTHERSHACK V4 - console-cover layout */
+html,body{width:100%;height:100%;min-height:100%;overflow:hidden;background:#020817;color:#fff}
+body{position:relative;isolation:isolate;display:flex;align-items:flex-start;justify-content:flex-start;padding:0}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:url("brothershack-bg.png") center center/cover no-repeat #020817}
+body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(0,7,25,.12) 0%,rgba(0,7,25,.02) 56%,rgba(0,0,0,.08) 100%);pointer-events:none}
+#w{position:absolute;left:23.5vw;top:18vh;width:min(31vw,590px);min-width:390px;max-width:590px;margin:0;padding:12px 14px;background:transparent;border:0;border-radius:0;box-shadow:none;text-shadow:0 2px 5px rgba(0,0,0,.95),0 0 10px rgba(0,35,95,.95)}
+.brand{display:flex;align-items:center;color:#fff;font-size:clamp(11px,1.05vw,16px);font-weight:bold;letter-spacing:.16em;margin-bottom:22px;text-shadow:0 2px 4px #00102c,0 0 12px #008cff}
+.brand img{flex:0 0 auto;width:24px;height:24px}
+hr{border:0;border-top:1px solid rgba(93,190,255,.6);margin:12px 0}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;min-height:34px;font-size:clamp(12px,1.05vw,16px)}
+.lbl{min-width:85px;color:#a9dcff;white-space:nowrap;text-shadow:0 2px 4px #00102c}
+.val{color:#fff;text-align:right;word-break:normal;text-shadow:0 2px 4px #00102c,0 0 8px #005cff}
+.ok{color:#8dffbd}.warn{color:#ffe45c}.err{color:#ff9da9}.dim{color:#d3eaff}
+.ptitle{color:#fff;text-shadow:0 2px 5px #00102c}
+.btn{background:linear-gradient(135deg,#087cff,#0644b5);color:#fff;border:1px solid #8bd4ff;box-shadow:0 0 12px rgba(0,125,255,.45)}
+.btn.ghost{background:rgba(0,18,55,.65);color:#fff;border:1px solid #79c8ff}
+#note{color:#e2f3ff;text-shadow:0 2px 5px #00102c}
+@media(max-width:900px){
+ body{align-items:flex-start;justify-content:center}
+ #w{left:50%;top:12vh;transform:translateX(-50%);width:88vw;min-width:0;max-width:560px;padding:12px}
+ .row{font-size:clamp(12px,2vw,15px);min-height:30px}
+ .brand{font-size:clamp(10px,1.8vw,14px)}
+}
+@media(max-aspect-ratio:4/5){
+ body::before{background-position:35% center;background-size:auto 100%}
+ #w{top:9vh;width:92vw}
+}
+
+
+/* BROTHERSHACK V5 - console left, centered information, contact footer */
+html,body{width:100%;height:100%;min-height:100%;overflow:hidden;background:#020817;color:#fff}
+body{position:relative;isolation:isolate;display:block;padding:0}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:url("brothershack-bg.png") center center/100% 100% no-repeat #020817}
+body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(0,7,25,.02) 0%,rgba(0,7,25,.02) 42%,rgba(0,7,25,.28) 100%);pointer-events:none}
+#w{position:absolute;left:51%;top:10.5vh;transform:none;width:46%;max-width:850px;min-width:0;margin:0;padding:12px 20px;background:transparent;border:0;border-radius:0;box-shadow:none;text-align:center;text-shadow:0 2px 6px rgba(0,8,35,.95),0 0 14px rgba(0,70,180,.8)}
+.brand{justify-content:center;color:#fff;font-size:clamp(13px,1.35vw,22px);font-weight:bold;letter-spacing:.18em;margin-bottom:3vh;text-shadow:0 2px 5px #00102c,0 0 15px #008cff}
+.brand img{width:28px;height:28px;flex:0 0 auto}
+.row{display:flex;justify-content:center;align-items:center;gap:18px;min-height:clamp(34px,5vh,58px);font-size:clamp(14px,1.35vw,22px);border-bottom:1px solid rgba(105,195,255,.48)}
+.lbl{min-width:100px;color:#aee6ff;text-align:right;white-space:nowrap}
+.val{flex:1;color:#fff;text-align:center;word-break:normal}
+.ok{color:#9cffbd}.warn{color:#ffe45c}.err{color:#ff9da9}.dim{color:#d3eaff}
+hr{border:0;border-top:2px solid rgba(0,174,255,.75);margin:2vh auto;width:78%;box-shadow:0 0 10px #008cff}
+#picker{margin-top:2vh}.ptitle{color:#fff}.btn{background:linear-gradient(135deg,#087cff,#0644b5);color:#fff;border:1px solid #8bd4ff;box-shadow:0 0 12px rgba(0,125,255,.45)}
+.btn.ghost{background:rgba(0,18,55,.65);color:#fff;border:1px solid #79c8ff}
+#note{color:#e2f3ff;text-align:center}
+#contact{position:fixed;z-index:2;left:5%;right:5%;bottom:2.2vh;display:flex;justify-content:center;align-items:center;gap:clamp(14px,3vw,48px);padding:10px 18px;border:2px solid #08bfff;border-radius:999px;background:rgba(0,8,30,.78);box-shadow:0 0 18px rgba(0,155,255,.8),inset 0 0 14px rgba(0,100,255,.25);font-family:Arial,sans-serif;font-weight:800;text-shadow:0 2px 5px #00102c}
+#contact .phone{font-size:clamp(20px,2.5vw,38px);color:#fff;white-space:nowrap;letter-spacing:.03em}
+#contact .address{font-size:clamp(15px,1.8vw,27px);color:#fff;text-align:center;direction:rtl}
+#contact .sep{height:34px;width:2px;background:#08bfff;box-shadow:0 0 8px #08bfff}
+@media(max-width:900px){
+ body::before{background-size:auto 100%;background-position:30% center}
+ #w{left:43%;top:8vh;width:55%;padding:8px}
+ .brand{font-size:clamp(10px,2vw,16px);margin-bottom:1.5vh;letter-spacing:.1em}
+ .row{font-size:clamp(11px,1.8vw,16px);min-height:32px;gap:8px}
+ .lbl{min-width:72px}
+ #contact{left:2%;right:2%;bottom:1vh;padding:8px 10px;gap:12px}
+ #contact .phone{font-size:clamp(17px,3vw,25px)}
+ #contact .address{font-size:clamp(12px,2.1vw,18px)}
+}
+@media(max-aspect-ratio:4/5){
+ html,body{overflow:auto;min-height:100%;height:auto}
+ body{min-height:100vh;padding-bottom:110px}
+ body::before{background-size:auto 100%;background-position:25% top}
+ #w{position:relative;left:auto;top:auto;transform:none;width:94%;margin:22vh auto 0;padding:12px;background:rgba(0,10,35,.46)}
+ #contact{position:fixed;flex-direction:column;border-radius:18px;gap:5px}
+ #contact .sep{display:none}
+}
+
+
+/* BROTHERSHACK V6: actual HTML text layout (not text baked into the wallpaper) */
+html, body { width:100%; height:100%; min-height:100%; overflow:hidden; background:#020817; color:#fff; }
+body { position:relative; isolation:isolate; display:block; padding:0; }
+body::before {
+  content:""; position:fixed; inset:0; z-index:-2;
+  background:url("brothershack-bg.png") left center / 100% 100% no-repeat #020817;
+}
+body::after {
+  content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:linear-gradient(90deg,rgba(0,5,20,0) 0%,rgba(0,8,28,.03) 38%,rgba(0,8,28,.18) 100%);
+}
+#w {
+  position:absolute; left:45%; top:10vh; transform:none;
+  width:50%; max-width:900px; min-width:0; margin:0;
+  padding:14px 24px; background:transparent; border:0; border-radius:0;
+  box-shadow:none; text-align:center;
+  text-shadow:0 2px 5px rgba(0,0,0,.95),0 0 12px rgba(0,35,95,.95);
+}
+.brand {
+  display:flex; justify-content:center; align-items:center; gap:12px;
+  color:#fff; font-size:clamp(15px,1.55vw,25px); font-weight:900;
+  letter-spacing:.13em; margin:0 auto 2.4vh;
+  text-shadow:0 2px 6px #00102c,0 0 16px #008cff;
+}
+.brand img { width:28px; height:28px; flex:0 0 auto; }
+.row {
+  display:flex; justify-content:center; align-items:center;
+  gap:22px; min-height:clamp(38px,5.2vh,60px);
+  border-bottom:1px solid rgba(80,190,255,.55);
+  font-size:clamp(15px,1.45vw,23px);
+}
+.lbl { min-width:115px; color:#aeeaff; text-align:right; white-space:nowrap; }
+.val { flex:1; color:#fff; text-align:center; word-break:normal; }
+.ok { color:#91ffb7; } .warn { color:#ffe45d; } .err { color:#ff9da9; } .dim { color:#e0efff; }
+hr { width:78%; margin:2vh auto; border:0; border-top:2px solid #08bfff; box-shadow:0 0 10px #008cff; }
+#picker { margin-top:1.5vh; text-align:center; }
+.ptitle { color:#fff; font-size:clamp(14px,1.3vw,20px); }
+.btns { display:flex; justify-content:center; gap:14px; margin-top:10px; }
+.btn { background:linear-gradient(135deg,#087cff,#0644b5); color:#fff; border:1px solid #8bd4ff; box-shadow:0 0 12px rgba(0,125,255,.45); }
+.btn.ghost { background:rgba(0,18,55,.65); color:#fff; border:1px solid #79c8ff; }
+#note { color:#e2f3ff; text-align:center; }
+#contact {
+  position:fixed; z-index:3; left:5%; right:5%; bottom:2.2vh;
+  display:flex; justify-content:center; align-items:center; gap:clamp(16px,3vw,48px);
+  padding:10px 22px; border:2px solid #08bfff; border-radius:999px;
+  background:rgba(0,8,30,.88); box-shadow:0 0 18px rgba(0,155,255,.8),inset 0 0 14px rgba(0,100,255,.25);
+  font-family:Arial,sans-serif; font-weight:800; text-shadow:0 2px 5px #00102c;
+}
+#contact .phone { font-size:clamp(22px,2.8vw,42px); color:#fff; white-space:nowrap; letter-spacing:.03em; }
+#contact .address { font-size:clamp(16px,1.9vw,29px); color:#fff; text-align:center; direction:rtl; }
+#contact .sep { height:38px; width:2px; background:#08bfff; box-shadow:0 0 8px #08bfff; }
+@media (max-width:900px) {
+  #w { left:43%; top:8vh; width:54%; padding:8px 10px; }
+  .brand { font-size:clamp(12px,2vw,17px); margin-bottom:1.5vh; letter-spacing:.08em; }
+  .row { font-size:clamp(12px,1.8vw,17px); min-height:34px; gap:10px; }
+  .lbl { min-width:78px; }
+  #contact { left:2%; right:2%; bottom:1vh; padding:8px 12px; gap:12px; }
+  #contact .phone { font-size:clamp(18px,3vw,27px); }
+  #contact .address { font-size:clamp(12px,2vw,19px); }
+}
+@media (max-aspect-ratio:4/5) {
+  html,body { overflow:auto; height:auto; min-height:100%; }
+  body { min-height:100vh; padding-bottom:120px; }
+  body::before { background-size:auto 100%; background-position:20% top; }
+  #w { position:relative; left:auto; top:auto; width:94%; margin:28vh auto 0; padding:12px; background:rgba(0,10,35,.52); }
+  #contact { position:fixed; flex-direction:column; border-radius:18px; gap:5px; }
+  #contact .sep { display:none; }
+}
+
+</style>
+</head>
+<body>
+<div id="w">
+  <div class="brand">
+    <img src="data:image/jpeg;base64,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" alt="Logo">
+    BROTHERSHACK | PS4 13.XX - 14.04
+  </div>
+  <div class="row"><span class="lbl">Firmware</span><span class="val" id="v-fw">detecting...</span></div>
+  <div class="row"><span class="lbl">Support</span><span class="val" id="v-sup">&mdash;</span></div>
+  <div class="row"><span class="lbl">Status</span><span class="val" id="v-st">detecting firmware...</span></div>
+  <div class="row"><span class="lbl">Cache</span><span class="val" id="v-cache">&mdash;</span></div>
+  <hr>
+
+  <div id="picker">
+    <div class="ptitle" id="picker-title">Ready</div>
+    <div class="btns" id="btn-container"></div>
+  </div>
+  <div id="note"></div>
+</div>
+<script>
+(function () {
+    function $(id) { return document.getElementById(id); }
+    function set(id, txt, cls) {
+        var e = $(id);
+        if (e) {
+            e.textContent = txt;
+            e.className = "val" + (cls ? " " + cls : "");
+        }
+    }
+    function setState(t, c) {
+        var cls = c === "warn" ? "warn" : c === "bad" ? "err" : c === "ok" ? "ok" : "";
+        set("v-st", t, cls);
+    }
+    function setCache(t, ok) {
+        set("v-cache", t, ok ? "ok" : "dim");
+    }
+
+    var params = new URLSearchParams(location.search);
+    /* Every row js/ps4_offsets.js carries, and which kernel stage drives it:
+         10.01-12.02  lapse      (js/chain_lapse.js, 11.52 aliases 11.50)
+         12.50-12.52  poops      (js/chain_poops.js)
+         13.00-13.52  this page  (js/jb.js)
+         14.00-14.02  afterglow  (js/afterglow.js, 14.02 uses goldhen_1402.bin / hen_1404.bin)
+         14.04        afunix     (js/chain_afunix.js + js/stages/, goldhen_1404.bin / hen_1404.bin)
+       13.00 is not poops here: its row has the full kernel table and is
+       proven through the aio chain this page already runs.
+       12.20-12.49 are absent on purpose -- lapse ends at 12.02 and poops
+       starts at 12.50, so nothing drives them. */
+    var SUPPORTED = {
+        1001: 1, 1100: 1, 1150: 1, 1152: 1, 1200: 1, 1202: 1,
+        1250: 1, 1252: 1,
+        1300: 1, 1302: 1, 1304: 1, 1350: 1, 1352: 1, 1400: 1, 1402: 1, 1404: 1,
+    };
+
+    var key = null, fwnum = null;
+    var m = /PlayStation\s+4[\/ ](\d+)\.(\d+)/.exec(navigator.userAgent);
+    var isPS4 = !!m;
+    if (m) {
+        var ms = parseInt(m[2], 16).toString(16);
+        if (ms.length < 2) ms = "0" + ms;
+        key = m[1] + "." + ms;
+        fwnum = parseInt(m[1], 10) * 100 + parseInt(ms, 10);
+    }
+
+    var forced = params.get("force") === "1";
+    var supported = forced || (fwnum !== null && SUPPORTED[fwnum] === 1);
+
+    if (isPS4) {
+        set("v-fw", key, "ok");
+        set("v-sup", supported ? "Supported" : "Not supported", supported ? "ok" : "err");
+    } else {
+        set("v-fw", "Open on PS4", "warn");
+        set("v-sup", "PS4 browser required", "dim");
+    }
+
+    var autoStarted = false;
+    function go(payload) {
+        if (autoStarted) return;
+        autoStarted = true;
+        setState("Loading jailbreak...", "warn");
+        var options = new URLSearchParams(location.search || location.hash.slice(1));
+        if (payload) options.set("payload", payload);
+        var query = options.toString();
+        location.replace("load.html" + (query ? "#" + query : ""));
+    }
+
+    function showPicker(isSupported) {
+        var picker = $("picker");
+        var container = $("btn-container");
+        var ptitle = $("picker-title");
+
+        picker.style.display = "block";
+        container.innerHTML = "";
+
+        if (!isSupported) {
+            setState("Unsupported firmware", "err");
+            ptitle.textContent = "Unsupported (" + (key || "unknown") + ")";
+
+            var btn = document.createElement("button");
+            btn.className = "btn ghost";
+            btn.textContent = "Run Anyway";
+            btn.onclick = function () { go(); };
+            container.appendChild(btn);
+            btn.focus();
+        } else {
+            setState("Ready", "ok");
+            ptitle.textContent = "Choose Payload (Press X)";
+
+            /* ── GoldHEN (default, always focused first) ── */
+            var btnGH = document.createElement("button");
+            btnGH.className = "btn";
+            btnGH.textContent = "GoldHEN";
+            btnGH.setAttribute("tabindex", "1");
+            btnGH.onclick = function () { go("goldhen"); };
+
+            /* ── HEN (only reachable by navigating right / sliding pad) ── */
+            var btnHen = document.createElement("button");
+            btnHen.className = "btn ghost";
+            btnHen.textContent = "HEN";
+            btnHen.setAttribute("tabindex", "2");
+            btnHen.onclick = function () { go("hen"); };
+
+            container.appendChild(btnGH);
+            container.appendChild(btnHen);
+
+            /*
+             * Focus GoldHEN immediately. Pressing X on the PS4 controller
+             * fires the focused button immediately.
+             */
+            btnGH.focus();
+
+            var note = $("note");
+            if (note) { note.textContent = ""; }
+
+            /*
+             * Keyboard trap: arrow-key / D-pad navigation between
+             * the two buttons so the PS4 controller works correctly.
+             */
+            function handleNav(e) {
+                var focused = document.activeElement;
+                if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+                    e.preventDefault();
+                    if (focused === btnGH && !btnHen.disabled) { btnHen.focus(); }
+                } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+                    e.preventDefault();
+                    if (focused === btnHen && !btnGH.disabled) { btnGH.focus(); }
+                }
+            }
+
+            btnGH.addEventListener("keydown", handleNav);
+            btnHen.addEventListener("keydown", handleNav);
+        }
+    }
+
+    function promptReload() {
+        setState("Update Ready", "warn");
+        var picker = $("picker");
+        var container = $("btn-container");
+        var ptitle = $("picker-title");
+
+        picker.style.display = "block";
+        ptitle.textContent = "Cache Updated";
+        container.innerHTML = "";
+
+        var btn = document.createElement("button");
+        btn.className = "btn";
+        btn.textContent = "Reload Page";
+        btn.onclick = function () { location.reload(); };
+        container.appendChild(btn);
+        btn.focus();
+    }
+
+    var ac = window.applicationCache;
+
+    function cacheReady() {
+        if (!isPS4) {
+            setCache("preview only -- open on PS4 to cache", false);
+            setState("Waiting for PS4 browser", "warn");
+            return;
+        }
+        setCache("cached -- offline ready", true);
+        if (supported) {
+            setState("Cache ready -- starting GoldHEN...", "ok");
+            /* Automatically start the default payload only after the full cache is ready. */
+            setTimeout(function () { go("goldhen"); }, 900);
+        } else {
+            showPicker(false);
+        }
+    }
+    function cacheError() {
+        if (!isPS4) return cacheReady();
+        if (ac.status === ac.IDLE) return cacheReady();
+        setCache("cache unavailable -- reconnect and reload", false);
+        showPicker(supported);
+    }
+    function cacheUpdated() {
+        try { ac.swapCache(); } catch (e) {}
+        setCache("update downloaded -- reloading", true);
+        setState("Applying cache update...", "warn");
+        /* Reload once so the page uses the newly downloaded offline cache. */
+        if (!window.__grCacheReloading) {
+            window.__grCacheReloading = true;
+            setTimeout(function () { location.reload(); }, 700);
+        }
+    }
+    function cacheDownloading() {
+        setCache("caching for offline...", false);
+        $("picker").style.display = "none";
+    }
+
+    if (!ac) {
+        if (!isPS4) {
+            setCache("PS4 browser required for offline cache", false);
+            setState("Open this page on your PS4", "warn");
+        } else {
+            setCache("offline cache unavailable in this browser", false);
+            showPicker(supported);
+        }
+    } else {
+        ac.addEventListener("downloading", cacheDownloading, false);
+        ac.addEventListener("progress", function (e) {
+            if (e && e.total) setCache("caching " + Math.round(e.loaded / e.total * 100) + "%", false);
+        }, false);
+        ac.addEventListener("cached",      cacheReady,    false);
+        ac.addEventListener("noupdate",    cacheReady,    false);
+        ac.addEventListener("updateready", cacheUpdated,  false);
+        ac.addEventListener("error",       cacheError,    false);
+        ac.addEventListener("obsolete",    cacheError,    false);
+
+        if      (ac.status === ac.UPDATEREADY)  cacheUpdated();
+        else if (ac.status === ac.IDLE)         cacheReady();
+        else if (ac.status === ac.DOWNLOADING)  cacheDownloading();
+        else if (!navigator.onLine || ac.status === ac.OBSOLETE) cacheError();
+        else setCache("checking cache...", false);
+
+        /* Explicitly ask the PS4 browser to check/download the manifest cache. */
+        if (isPS4 && navigator.onLine && ac.status !== ac.DOWNLOADING) {
+            try { ac.update(); } catch (e) {}
+        }
+    }
+})();
+</script>
+</body>
+</html>
